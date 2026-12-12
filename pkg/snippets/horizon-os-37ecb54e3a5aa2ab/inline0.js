@@ -1,9 +1,24 @@
 
 let pageModule, pageMemory;
+// An Isolated Web App's CSP requires a TrustedScriptURL for a worker's script
+// (require-trusted-types-for 'script'). A plain page has no trustedTypes and
+// takes the string as it is.
+function scriptUrl(url) {
+    const types = globalThis.trustedTypes;
+    if (!types) return url;
+    try {
+        const policy = globalThis.horizonWorkerPolicy ??=
+            types.createPolicy("horizon-worker", { createScriptURL: (value) => value });
+        return policy.createScriptURL(url);
+    } catch {
+        return url;
+    }
+}
 function start(ptr, name, stack) {
     // The page names the script by this build's hashes (main.js), so a cache
     // can't hand a worker another build's glue.
-    const worker = new Worker(new URL(globalThis.horizonWorkerScript ?? "worker.js", location.href), { type: "module", name });
+    const url = new URL(globalThis.horizonWorkerScript ?? "worker.js", location.href).href;
+    const worker = new Worker(scriptUrl(url), { type: "module", name });
     // A thread this worker starts: the page starts it. Its sockets live on
     // the page too (net.rs).
     worker.onmessage = ({ data }) =>

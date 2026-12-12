@@ -56,11 +56,8 @@
   <div id="import-note" role="status"></div>
 </div>
 <div id="drop-hint">Drop a world, resource pack or shader pack to import</div>
-<script type="module">
-// main.js by its content hash (build.json): a cache that kept an older one
-// would pair it with this build's game.
-const files = await fetch("build.json", { cache: "no-store" }).then((r) => r.json()).catch(() => ({}));
-await import(files["main.js"] ? `./main.js?v=${files["main.js"]}` : "./main.js");
-</script>
+<!-- An Isolated Web App's CSP allows no inline script, and a signed bundle
+     serves its own files: boot.js names main.js by its hash on the web. -->
+<script type="module" src="boot.js"></script>
 </body>
 </html>

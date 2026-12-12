@@ -7,6 +7,11 @@ import "./audio.js"; // before the game's glue, which keeps the AudioContext it 
 const ROOT = ".local/horizon-client/26.3";
 const status = document.getElementById("status");
 const importsUI = document.getElementById("imports");
+// An Isolated Web App (`isolated-app://`): its files come from a signed web
+// bundle, which is the version and the cache both, and it is cross-origin
+// isolated already. Nothing is fetched by a hash, and no service worker is
+// needed to give the page its isolation headers.
+const bundled = location.protocol === "isolated-app:";
 
 // Whether this browser can draw the game; says why not on the page.
 async function webgpu() {
@@ -29,6 +34,9 @@ async function webgpu() {
 // isolated. That also covers a first install slower than the wait and a hard
 // reload, which skips the worker (it never takes over that page).
 async function cacheWorker() {
+    // The bundle is served from `isolated-app://`, which is cross-origin
+    // isolated by itself: no headers to add, nothing to keep between visits.
+    if (bundled) return;
     const workers = navigator.serviceWorker;
     if (!workers) return;
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -61,6 +69,15 @@ async function cacheWorker() {
 // that kept an older one (only the wasm's address changed) can't pair it with
 // this build's module.
 async function versioned() {
+    // The signed bundle is the cache, and its version is the app's: every
+    // entry is the plain path the game asks for.
+    if (bundled) {
+        globalThis.horizonWorkerScript = "worker.js";
+        return {
+            wasm: "pkg/horizon-client_bg.wasm", boot: "fs/boot.tar.gz",
+            glue: "./pkg/horizon-client.js", manifest: "fs/manifest.txt",
+        };
+    }
     const files = await fetch("build.json", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : {}))
         .catch(() => ({}));

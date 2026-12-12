@@ -298,10 +298,41 @@ let noteTimer = 0;
 let dragDepth = 0;
 
 const importNote = document.getElementById("import-note");
-const importButtons = [...importsUI.querySelectorAll("button")];
+const importToggle = document.getElementById("import-toggle");
+const importButtons = [document.getElementById("import-files"), document.getElementById("import-folder")];
 const filePicker = document.getElementById("import-picker");
 const folderPicker = document.getElementById("import-folder-picker");
 const utf8 = new TextDecoder();
+const IMPORT_OPEN = "horizon.imports.open";
+
+// The bar is a small tab unless the player leaves it open, so the title screen
+// keeps its own corner; the choice is remembered.
+function importOpen(open, remember = true) {
+    importsUI.classList.toggle("collapsed", !open);
+    importToggle.textContent = open ? "▾ Import" : "▸ Import";
+    importToggle.setAttribute("aria-expanded", String(open));
+    if (remember) {
+        try {
+            localStorage.setItem(IMPORT_OPEN, open ? "1" : "0");
+        } catch (e) {
+            // Storage can be refused; the bar still works for this visit.
+        }
+    }
+}
+function storedImportOpen() {
+    try {
+        return localStorage.getItem(IMPORT_OPEN) === "1";
+    } catch (e) {
+        return false;
+    }
+}
+// In a world the mouse is captured and the menu is the game's: the bar would
+// sit over it with a cursor the player can't see.
+const syncPlaying = () => document.body.classList.toggle("playing", !!document.pointerLockElement);
+document.addEventListener("pointerlockchange", syncPlaying);
+syncPlaying();
+importOpen(storedImportOpen(), false);
+
 
 function note(text, error = false) {
     importNote.textContent = text;
@@ -574,6 +605,21 @@ async function runImport(what, task) {
 
 document.getElementById("import-files").addEventListener("click", () => filePicker.click());
 document.getElementById("import-folder").addEventListener("click", () => folderPicker.click());
+importToggle.addEventListener("click", () => importOpen(importsUI.classList.contains("collapsed")));
+// The game's own menus ask for the bar (the title screen's Import button); the
+// click that asked is the gesture the file picker needs.
+addEventListener("horizon-import", () => {
+    importOpen(true);
+    if (!importer) {
+        note("The game is still loading...", true);
+        return;
+    }
+    try {
+        filePicker.showPicker();
+    } catch (e) {
+        filePicker.click();
+    }
+});
 filePicker.addEventListener("change", () => {
     const files = [...filePicker.files];
     filePicker.value = "";

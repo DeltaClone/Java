@@ -1,13 +1,13 @@
-import { horizon_console, horizon_pick_file, horizon_pointer_lock } from './snippets/horizon-os-37ecb54e3a5aa2ab/inline0.js?v=02e9dce3534d827e';
-import { horizon_spawn_worker } from './snippets/horizon-os-37ecb54e3a5aa2ab/inline1.js?v=fa820f866dcd4f8d';
-import { horizon_fetch_sync } from './snippets/horizon-os-37ecb54e3a5aa2ab/inline2.js?v=8ccf4f5034f93f44';
+import { horizon_spawn_worker } from './snippets/horizon-os-37ecb54e3a5aa2ab/inline0.js?v=fa820f866dcd4f8d';
+import { horizon_fetch_sync } from './snippets/horizon-os-37ecb54e3a5aa2ab/inline1.js?v=8ccf4f5034f93f44';
+import { horizon_console, horizon_page_event, horizon_pick_file, horizon_pointer_lock } from './snippets/horizon-os-37ecb54e3a5aa2ab/inline2.js?v=78ca164c44389a1c';
 import { horizon_http_get } from './snippets/horizon-os-37ecb54e3a5aa2ab/inline3.js?v=f285539eec1223a0';
-import * as import1 from "./snippets/horizon-os-37ecb54e3a5aa2ab/inline3.js?v=f285539eec1223a0"
-import * as import2 from "./snippets/horizon-os-37ecb54e3a5aa2ab/inline0.js?v=02e9dce3534d827e"
-import * as import3 from "./snippets/horizon-os-37ecb54e3a5aa2ab/inline0.js?v=02e9dce3534d827e"
-import * as import4 from "./snippets/horizon-os-37ecb54e3a5aa2ab/inline0.js?v=02e9dce3534d827e"
-import * as import5 from "./snippets/horizon-os-37ecb54e3a5aa2ab/inline0.js?v=02e9dce3534d827e"
-import * as import6 from "./snippets/horizon-os-37ecb54e3a5aa2ab/inline1.js?v=fa820f866dcd4f8d"
+import * as import1 from "./snippets/horizon-os-37ecb54e3a5aa2ab/inline0.js?v=fa820f866dcd4f8d"
+import * as import2 from "./snippets/horizon-os-37ecb54e3a5aa2ab/inline3.js?v=f285539eec1223a0"
+import * as import3 from "./snippets/horizon-os-37ecb54e3a5aa2ab/inline2.js?v=78ca164c44389a1c"
+import * as import4 from "./snippets/horizon-os-37ecb54e3a5aa2ab/inline2.js?v=78ca164c44389a1c"
+import * as import5 from "./snippets/horizon-os-37ecb54e3a5aa2ab/inline2.js?v=78ca164c44389a1c"
+import * as import6 from "./snippets/horizon-os-37ecb54e3a5aa2ab/inline2.js?v=78ca164c44389a1c"
 import * as import7 from "./snippets/horizon-os-37ecb54e3a5aa2ab/inline3.js?v=f285539eec1223a0"
 
 
@@ -656,6 +656,9 @@ function __wbg_get_imports(memory) {
         __wbg_horizon_http_get_a772936d04d223e0: function(arg0, arg1) {
             const ret = horizon_http_get(getStringFromWasm0(arg0, arg1));
             return ret;
+        },
+        __wbg_horizon_page_event_3e1611116c4eebee: function(arg0, arg1) {
+            horizon_page_event(getStringFromWasm0(arg0, arg1));
         },
         __wbg_horizon_pick_file_48eb2df428707a64: function(arg0, arg1, arg2, arg3) {
             horizon_pick_file(getStringFromWasm0(arg0, arg1), getStringFromWasm0(arg2, arg3));
@@ -2076,102 +2079,102 @@ function __wbg_get_imports(memory) {
             return ret;
         },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 14077, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 14084, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___wasm_bindgen_1c4bcbf176d8364c___JsValue__core_663409dcffd80ca6___result__Result_____wasm_bindgen_1c4bcbf176d8364c___JsError___true_);
             return ret;
         },
         __wbindgen_generic_0000000000000002: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 14096, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 14103, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___js_sys_39b047155554002a___futures__task__wait_async_polyfill__MessageEvent______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000003: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 8079, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 8086, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___wasm_bindgen_1c4bcbf176d8364c___JsValue______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000004: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 8892, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 8899, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___wasm_bindgen_1c4bcbf176d8364c___JsValue______true__1_);
             return ret;
         },
         __wbindgen_generic_0000000000000005: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("Array<any>"), NamedExternref("ResizeObserver")], shim_idx: 8899, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("Array<any>"), NamedExternref("ResizeObserver")], shim_idx: 8906, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___js_sys_39b047155554002a___Array__web_sys_2f61986e53488af4___features__gen_ResizeObserver__ResizeObserver______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000006: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("Array<any>")], shim_idx: 8892, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("Array<any>")], shim_idx: 8899, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___wasm_bindgen_1c4bcbf176d8364c___JsValue______true__1__14);
             return ret;
         },
         __wbindgen_generic_0000000000000007: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("Event")], shim_idx: 8892, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("Event")], shim_idx: 8899, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___wasm_bindgen_1c4bcbf176d8364c___JsValue______true__1__15);
             return ret;
         },
         __wbindgen_generic_0000000000000008: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("FocusEvent")], shim_idx: 8892, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("FocusEvent")], shim_idx: 8899, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___wasm_bindgen_1c4bcbf176d8364c___JsValue______true__1__16);
             return ret;
         },
         __wbindgen_generic_0000000000000009: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUDevice")], shim_idx: 8052, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUDevice")], shim_idx: 8059, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___wasm_bindgen_1c4bcbf176d8364c___sys__JsNullable_wgpu_db341af8a895c0d0___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_663409dcffd80ca6___result__Result_____wasm_bindgen_1c4bcbf176d8364c___JsError___true_);
             return ret;
         },
         __wbindgen_generic_000000000000000a: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUDeviceLostInfo")], shim_idx: 8079, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUDeviceLostInfo")], shim_idx: 8086, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___wasm_bindgen_1c4bcbf176d8364c___JsValue______true__18);
             return ret;
         },
         __wbindgen_generic_000000000000000b: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("KeyboardEvent")], shim_idx: 8892, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("KeyboardEvent")], shim_idx: 8899, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___wasm_bindgen_1c4bcbf176d8364c___JsValue______true__1__19);
             return ret;
         },
         __wbindgen_generic_000000000000000c: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("PageTransitionEvent")], shim_idx: 8892, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("PageTransitionEvent")], shim_idx: 8899, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___wasm_bindgen_1c4bcbf176d8364c___JsValue______true__1__20);
             return ret;
         },
         __wbindgen_generic_000000000000000d: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("PointerEvent")], shim_idx: 8892, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("PointerEvent")], shim_idx: 8899, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___wasm_bindgen_1c4bcbf176d8364c___JsValue______true__1__21);
             return ret;
         },
         __wbindgen_generic_000000000000000e: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("WheelEvent")], shim_idx: 8892, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("WheelEvent")], shim_idx: 8899, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___wasm_bindgen_1c4bcbf176d8364c___JsValue______true__1__22);
             return ret;
         },
         __wbindgen_generic_000000000000000f: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("any")], shim_idx: 8052, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("any")], shim_idx: 8059, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___wasm_bindgen_1c4bcbf176d8364c___sys__JsNullable_wgpu_db341af8a895c0d0___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_663409dcffd80ca6___result__Result_____wasm_bindgen_1c4bcbf176d8364c___JsError___true__23);
             return ret;
         },
         __wbindgen_generic_0000000000000010: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("undefined")], shim_idx: 8052, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("undefined")], shim_idx: 8059, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___wasm_bindgen_1c4bcbf176d8364c___sys__JsNullable_wgpu_db341af8a895c0d0___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_663409dcffd80ca6___result__Result_____wasm_bindgen_1c4bcbf176d8364c___JsError___true__24);
             return ret;
         },
         __wbindgen_generic_0000000000000011: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [U32, U32, Externref, String], shim_idx: 14007, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [U32, U32, Externref, String], shim_idx: 14018, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___u32__u32__wasm_bindgen_1c4bcbf176d8364c___JsValue__alloc_617350f7ac2c71e9___string__String______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000012: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [U32, U32, String], shim_idx: 14009, ret: U32, inner_ret: Some(U32) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [U32, U32, String], shim_idx: 14020, ret: U32, inner_ret: Some(U32) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___u32__u32__alloc_617350f7ac2c71e9___string__String__u32__true_);
             return ret;
         },
         __wbindgen_generic_0000000000000013: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [U32], shim_idx: 14005, ret: Externref, inner_ret: Some(Externref) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [U32], shim_idx: 14016, ret: Externref, inner_ret: Some(Externref) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke___u32__wasm_bindgen_1c4bcbf176d8364c___JsValue__true_);
             return ret;
         },
         __wbindgen_generic_0000000000000014: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 8903, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 8910, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_1c4bcbf176d8364c___convert__closures_____invoke_______true_);
             return ret;
         },
@@ -2218,12 +2221,12 @@ function __wbg_get_imports(memory) {
     return {
         __proto__: null,
         "./horizon-client_bg.js": import0,
-        "./snippets/horizon-os-37ecb54e3a5aa2ab/inline3.js": import1,
-        "./snippets/horizon-os-37ecb54e3a5aa2ab/inline0.js": import2,
-        "./snippets/horizon-os-37ecb54e3a5aa2ab/inline0.js": import3,
-        "./snippets/horizon-os-37ecb54e3a5aa2ab/inline0.js": import4,
-        "./snippets/horizon-os-37ecb54e3a5aa2ab/inline0.js": import5,
-        "./snippets/horizon-os-37ecb54e3a5aa2ab/inline1.js": import6,
+        "./snippets/horizon-os-37ecb54e3a5aa2ab/inline0.js": import1,
+        "./snippets/horizon-os-37ecb54e3a5aa2ab/inline3.js": import2,
+        "./snippets/horizon-os-37ecb54e3a5aa2ab/inline2.js": import3,
+        "./snippets/horizon-os-37ecb54e3a5aa2ab/inline2.js": import4,
+        "./snippets/horizon-os-37ecb54e3a5aa2ab/inline2.js": import5,
+        "./snippets/horizon-os-37ecb54e3a5aa2ab/inline2.js": import6,
         "./snippets/horizon-os-37ecb54e3a5aa2ab/inline3.js": import7,
     };
 }

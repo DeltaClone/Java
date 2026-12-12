@@ -18,7 +18,9 @@
     position: fixed; left: 12px; bottom: 12px; z-index: 20; display: flex; gap: 8px; align-items: center;
     font: 13px/1.4 system-ui, sans-serif; color: #ddd;
   }
-  #imports[hidden] { display: none; }
+  #imports[hidden], body.playing #imports { display: none; }
+  /* Collapsed to its tab, so the title screen keeps its own corner. */
+  #imports.collapsed #import-files, #imports.collapsed #import-folder { display: none; }
   #imports button {
     pointer-events: auto; cursor: pointer; color: #fff; background: #3b3b3b; border: 2px solid #111;
     box-shadow: inset -2px -3px #222, inset 2px 2px #6b6b6b; padding: 6px 12px; font: inherit; font-weight: 600;
@@ -27,6 +29,7 @@
   #imports button:hover { background: #4a4a4a; }
   #imports button:active { box-shadow: inset 2px 2px #222; }
   #imports button[disabled] { opacity: .5; cursor: default; }
+  #import-toggle { min-width: 0; padding: 6px 10px; }
   #import-note {
     max-width: min(520px, 70vw); padding: 6px 10px; background: rgba(0, 0, 0, .74); border: 1px solid #333;
     border-radius: 4px; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: pre-line;
@@ -43,9 +46,11 @@
 </head>
 <body>
 <div id="status">Starting Minecraft 26.3…</div>
-<div id="imports" hidden>
-  <button id="import-files" type="button" title="A world, resource pack or shader pack (.zip, .mcworld, .hshader)">Import files...</button>
-  <button id="import-folder" type="button" title="A world, resource pack or shader pack folder">Import folder...</button>
+<div id="imports" class="collapsed" hidden>
+  <button id="import-toggle" type="button" aria-expanded="false"
+          title="Import a world, resource pack or shader pack">▸ Import</button>
+  <button id="import-files" type="button" title="A world, resource pack or shader pack (.zip, .mcworld, .hshader)">Files...</button>
+  <button id="import-folder" type="button" title="A world, resource pack or shader pack folder">Folder...</button>
   <input id="import-picker" type="file" multiple accept=".zip,.mcworld,.hshader" hidden>
   <input id="import-folder-picker" type="file" webkitdirectory multiple hidden>
   <div id="import-note" role="status"></div>

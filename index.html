@@ -14,10 +14,43 @@
     pointer-events: none; white-space: pre-line;
   }
   #status:empty { display: none; }
+  #imports {
+    position: fixed; left: 12px; bottom: 12px; z-index: 20; display: flex; gap: 8px; align-items: center;
+    font: 13px/1.4 system-ui, sans-serif; color: #ddd;
+  }
+  #imports[hidden] { display: none; }
+  #imports button {
+    pointer-events: auto; cursor: pointer; color: #fff; background: #3b3b3b; border: 2px solid #111;
+    box-shadow: inset -2px -3px #222, inset 2px 2px #6b6b6b; padding: 6px 12px; font: inherit; font-weight: 600;
+    text-shadow: 1px 1px #000;
+  }
+  #imports button:hover { background: #4a4a4a; }
+  #imports button:active { box-shadow: inset 2px 2px #222; }
+  #imports button[disabled] { opacity: .5; cursor: default; }
+  #import-note {
+    max-width: min(520px, 70vw); padding: 6px 10px; background: rgba(0, 0, 0, .74); border: 1px solid #333;
+    border-radius: 4px; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: pre-line;
+  }
+  #import-note.show { opacity: 1; }
+  #import-note.error { color: #ff9a9a; }
+  #drop-hint {
+    position: fixed; inset: 0; z-index: 19; display: none; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, .55); color: #fff; font: 20px/1.5 system-ui, sans-serif; text-align: center;
+    pointer-events: none; border: 3px dashed #7ec850; margin: 10px; padding: 20px;
+  }
+  body.dropping #drop-hint { display: flex; }
 </style>
 </head>
 <body>
 <div id="status">Starting Minecraft 26.3…</div>
+<div id="imports" hidden>
+  <button id="import-files" type="button" title="A world, resource pack or shader pack (.zip, .mcworld, .hshader)">Import files...</button>
+  <button id="import-folder" type="button" title="A world, resource pack or shader pack folder">Import folder...</button>
+  <input id="import-picker" type="file" multiple accept=".zip,.mcworld,.hshader" hidden>
+  <input id="import-folder-picker" type="file" webkitdirectory multiple hidden>
+  <div id="import-note" role="status"></div>
+</div>
+<div id="drop-hint">Drop a world, resource pack or shader pack to import</div>
 <script type="module">
 // main.js by its content hash (build.json): a cache that kept an older one
 // would pair it with this build's game.

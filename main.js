@@ -6,6 +6,7 @@ import "./audio.js"; // before the game's glue, which keeps the AudioContext it 
 
 const ROOT = ".local/horizon-client/26.3";
 const status = document.getElementById("status");
+const importsUI = document.getElementById("imports");
 
 // Whether this browser can draw the game; says why not on the page.
 async function webgpu() {
@@ -271,6 +272,8 @@ async function main() {
         });
         addEventListener("pagehide", () => saveChanges(glue, root));
     }
+    importer = { glue, root };
+    importsUI.hidden = false;
 
     status.textContent = "Loading resources…";
     // Let the status paint before the game blocks the page while it loads.
@@ -285,6 +288,332 @@ async function main() {
         if (!String(e).includes("Using exceptions for control flow")) throw e;
     }
 }
+
+// Importing the player's own worlds, resource packs and shader packs. The
+// game reads them from the same virtual filesystem it saves to, so the page
+// writes them there (and to the browser's storage), and the game's own menus
+// list them: Single Player for a world, Options for the packs.
+let importer = null;
+let noteTimer = 0;
+let dragDepth = 0;
+
+const importNote = document.getElementById("import-note");
+const importButtons = [...importsUI.querySelectorAll("button")];
+const filePicker = document.getElementById("import-picker");
+const folderPicker = document.getElementById("import-folder-picker");
+const utf8 = new TextDecoder();
+
+function note(text, error = false) {
+    importNote.textContent = text;
+    importNote.classList.toggle("error", error);
+    importNote.classList.add("show");
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => importNote.classList.remove("show"), error ? 12000 : 8000);
+}
+
+// A path from an archive or a folder: no `..`, no leading slash, `/` between.
+function cleanPath(name) {
+    const kept = [];
+    for (const part of String(name).replace(/\\/g, "/").split("/")) {
+        if (!part || part === ".") continue;
+        if (part === "..") kept.pop();
+        else kept.push(part);
+    }
+    return kept.join("/");
+}
+
+function packName(name) {
+    const cleaned = String(name ?? "")
+        .replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-")
+        .replace(/^[.\s]+|[.\s]+$/g, "")
+        .slice(0, 80);
+    return cleaned || "Imported";
+}
+
+// The central directory of a .zip: each file's name, compression method and
+// compressed bytes. Sizes live there, so data descriptors need no handling.
+function zipEntries(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const signature = (at) => (at >= 0 && at + 4 <= bytes.length ? view.getUint32(at, true) : 0);
+    let eocd = -1;
+    for (let at = bytes.length - 22; at >= Math.max(0, bytes.length - 65557); at--) {
+        if (signature(at) === 0x06054b50) {
+            eocd = at;
+            break;
+        }
+    }
+    if (eocd < 0) throw new Error("not a .zip file");
+    let at = view.getUint32(eocd + 16, true);
+    const count = view.getUint16(eocd + 10, true);
+    const entries = [];
+    for (let i = 0; i < count; i++) {
+        if (signature(at) !== 0x02014b50) throw new Error("damaged .zip file");
+        const flags = view.getUint16(at + 8, true);
+        const method = view.getUint16(at + 10, true);
+        const compressed = view.getUint32(at + 20, true);
+        const size = view.getUint32(at + 24, true);
+        const nameLength = view.getUint16(at + 28, true);
+        const extraLength = view.getUint16(at + 30, true);
+        const commentLength = view.getUint16(at + 32, true);
+        const local = view.getUint32(at + 42, true);
+        const name = cleanPath(utf8.decode(bytes.subarray(at + 46, at + 46 + nameLength)));
+        at += 46 + nameLength + extraLength + commentLength;
+        if (!name) continue;
+        if (flags & 1) throw new Error(`${name} is encrypted; password-protected .zip files aren't supported`);
+        if (compressed === 0xffffffff || size === 0xffffffff || local === 0xffffffff) {
+            throw new Error("the .zip file is too large (ZIP64 isn't supported)");
+        }
+        if (signature(local) !== 0x04034b50) throw new Error("damaged .zip file");
+        const dataAt = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+        if (dataAt < 0 || dataAt + compressed > bytes.length) throw new Error("damaged .zip file");
+        entries.push({ name, method, data: bytes.subarray(dataAt, dataAt + compressed) });
+    }
+    return entries;
+}
+
+async function unzipEntry(entry) {
+    if (entry.method === 0) return entry.data;
+    if (entry.method !== 8) throw new Error(`${entry.name}: unsupported compression method ${entry.method}`);
+    if (typeof DecompressionStream !== "function") throw new Error("this browser cannot unpack .zip files");
+    const stream = new Blob([entry.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+// Which kind of thing a set of files is, and the folder inside it that holds
+// the thing: a world (level.dat), a resource pack (pack.mcmeta), Horizon's own
+// shader pack (horizon-shaders.toml) or a classic one (a shaders/ folder).
+function classify(names) {
+    const dirs = new Set([""]);
+    for (const name of names) {
+        const parts = name.split("/");
+        for (let depth = 1; depth <= 2 && depth < parts.length; depth++) {
+            dirs.add(parts.slice(0, depth).join("/"));
+        }
+    }
+    let best = null;
+    for (const dir of dirs) {
+        const inDir = (rel) => names.includes(dir ? `${dir}/${rel}` : rel);
+        const under = (rel) => names.some((name) => name.startsWith(dir ? `${dir}/${rel}/` : `${rel}/`));
+        let kind = null;
+        if (inDir("level.dat")) kind = "world";
+        else if (inDir("pack.mcmeta")) kind = "pack";
+        else if (inDir("horizon-shaders.toml")) kind = "shader";
+        else if (under("shaders")) kind = "classic";
+        if (!kind) continue;
+        const depth = dir ? dir.split("/").length : 0;
+        if (!best || depth < best.depth) best = { kind, prefix: dir, depth };
+    }
+    return best;
+}
+
+async function uniqueName(dir, name, withExtension) {
+    if (!importer?.root || importer.root instanceof IDBDatabase) return name;
+    const taken = async (candidate) => (await folder(importer.root, [dir, candidate], false)) !== null;
+    if (!(await taken(name))) return name;
+    const dot = withExtension ? name.lastIndexOf(".") : -1;
+    const stem = dot > 0 ? name.slice(0, dot) : name;
+    const extension = dot > 0 ? name.slice(dot) : "";
+    for (let i = 2; i < 100; i++) {
+        const candidate = `${stem} (${i})${extension}`;
+        if (!(await taken(candidate))) return candidate;
+    }
+    return `${stem} (${Date.now()})${extension}`;
+}
+
+async function installFile(path, bytes) {
+    importer.glue.horizon_install_saved_file(path, bytes, Date.now());
+    if (!importer.root) return;
+    try {
+        // Kept in the browser's storage now: an imported file isn't one the
+        // game wrote, so it never enters the change log the interval saves.
+        await apply(importer.root, path, "file", bytes);
+    } catch (e) {
+        console.warn(`Horizon: could not save ${path}: ${e}`);
+    }
+}
+
+async function installTree(target, prefix, items, read) {
+    let files = 0;
+    for (const item of items) {
+        if (prefix && !item.name.startsWith(`${prefix}/`)) continue;
+        const rel = prefix ? item.name.slice(prefix.length + 1) : item.name;
+        if (!rel || rel === ".DS_Store" || rel.startsWith("__MACOSX/")) continue;
+        await installFile(`${target}/${rel}`, await read(item));
+        if (++files % 50 === 0) note(`Importing... ${files} files`);
+    }
+    return files;
+}
+
+async function importFile(file) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const lower = file.name.toLowerCase();
+    if (lower.endsWith(".hshader")) {
+        const name = await uniqueName("shaderpacks", packName(file.name), true);
+        await installFile(`/shaderpacks/${name}`, bytes);
+        return `shader pack ${name}`;
+    }
+    let zip;
+    try {
+        zip = zipEntries(bytes);
+    } catch (e) {
+        if (lower.endsWith(".zip") || lower.endsWith(".mcworld")) throw e;
+        throw new Error("only .zip, .mcworld and .hshader files can be imported");
+    }
+    const found = classify(zip.map((entry) => entry.name));
+    if (!found) throw new Error("no level.dat, pack.mcmeta, shaders/ or horizon-shaders.toml inside");
+    const stem = packName(file.name.replace(/\.(zip|mcworld)$/i, ""));
+    if (found.kind === "world") {
+        const name = await uniqueName("saves", packName(found.prefix ? found.prefix.split("/").at(-1) : stem), false);
+        const count = await installTree(`/saves/${name}`, found.prefix, zip, unzipEntry);
+        if (!count) throw new Error("the world archive is empty");
+        return `world ${name}`;
+    }
+    if (found.kind === "pack" && !found.prefix) {
+        const filename = lower.endsWith(".zip") ? packName(file.name) : `${stem}.zip`;
+        const name = await uniqueName("resourcepacks", filename, true);
+        await installFile(`/resourcepacks/${name}`, bytes);
+        return `resource pack ${name}`;
+    }
+    if (found.kind === "classic" && !found.prefix && lower.endsWith(".zip")) {
+        const name = await uniqueName("shaderpacks", packName(file.name), true);
+        await installFile(`/shaderpacks/${name}`, bytes);
+        return `shader pack ${name}`;
+    }
+    const dir = found.kind === "pack" ? "resourcepacks" : "shaderpacks";
+    const kind = found.kind === "pack" ? "resource pack" : "shader pack";
+    const name = await uniqueName(dir, packName(found.prefix ? found.prefix.split("/").at(-1) : stem), false);
+    const count = await installTree(`/${dir}/${name}`, found.prefix, zip, unzipEntry);
+    if (!count) throw new Error("the archive is empty");
+    return `${kind} ${name}`;
+}
+
+async function importFiles(files) {
+    const results = [];
+    for (let i = 0; i < files.length; i++) {
+        note(`Importing ${files[i].name} (${i + 1}/${files.length})...`);
+        try {
+            results.push(await importFile(files[i]));
+        } catch (e) {
+            throw new Error(`${files[i].name}: ${e.message}`);
+        }
+    }
+    return results;
+}
+
+async function importEntries(entries) {
+    const found = classify(entries.map((entry) => entry.name));
+    if (!found) throw new Error("no world, resource pack or shader pack found");
+    const fallback = packName(entries[0]?.name.split("/")[0] ?? "Imported");
+    const name = packName(found.prefix ? found.prefix.split("/").at(-1) : fallback);
+    const dir = found.kind === "world" ? "saves" : found.kind === "pack" ? "resourcepacks" : "shaderpacks";
+    const kind = found.kind === "world" ? "world" : found.kind === "pack" ? "resource pack" : "shader pack";
+    const unique = await uniqueName(dir, name, false);
+    const count = await installTree(`/${dir}/${unique}`, found.prefix, entries, (entry) => Promise.resolve(entry.bytes));
+    if (!count) throw new Error(`the ${kind} folder is empty`);
+    return `${kind} ${unique}`;
+}
+
+async function folderEntries(files) {
+    const entries = [];
+    for (const file of files) {
+        entries.push({ name: cleanPath(file.webkitRelativePath || file.name), bytes: new Uint8Array(await file.arrayBuffer()) });
+    }
+    return entries;
+}
+
+function entryFile(entry) {
+    return new Promise((resolve, reject) => entry.file(resolve, reject));
+}
+
+async function walkEntry(entry, parent, out) {
+    const at = parent ? `${parent}/${entry.name}` : entry.name;
+    if (entry.isFile) {
+        const file = await entryFile(entry);
+        out.push({ name: cleanPath(at), bytes: new Uint8Array(await file.arrayBuffer()) });
+    } else if (entry.isDirectory) {
+        const reader = entry.createReader();
+        for (;;) {
+            const batch = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+            if (!batch.length) break;
+            for (const child of batch) await walkEntry(child, at, out);
+        }
+    }
+}
+
+async function importDropped(entries) {
+    const results = [];
+    for (const entry of entries) {
+        if (entry.isDirectory) {
+            const collected = [];
+            await walkEntry(entry, "", collected);
+            results.push(await importEntries(collected));
+        } else if (entry.isFile) {
+            results.push(await importFile(await entryFile(entry)));
+        }
+    }
+    return results;
+}
+
+async function runImport(what, task) {
+    if (!importer) {
+        note("The game is still loading...", true);
+        return;
+    }
+    importButtons.forEach((button) => { button.disabled = true; });
+    note(what);
+    try {
+        const results = await task();
+        note(`Imported ${results.join(", ")}. Worlds show under Single Player; packs under Options.`);
+    } catch (e) {
+        console.error(e);
+        note(`Import failed: ${e.message}`, true);
+    } finally {
+        importButtons.forEach((button) => { button.disabled = false; });
+    }
+}
+
+document.getElementById("import-files").addEventListener("click", () => filePicker.click());
+document.getElementById("import-folder").addEventListener("click", () => folderPicker.click());
+filePicker.addEventListener("change", () => {
+    const files = [...filePicker.files];
+    filePicker.value = "";
+    if (files.length) void runImport("Importing files...", () => importFiles(files));
+});
+folderPicker.addEventListener("change", () => {
+    const files = [...folderPicker.files];
+    folderPicker.value = "";
+    if (files.length) void runImport("Importing folder...", async () => [await importEntries(await folderEntries(files))]);
+});
+document.addEventListener("dragenter", (event) => {
+    if (!importer || !event.dataTransfer?.types?.includes("Files")) return;
+    event.preventDefault();
+    dragDepth += 1;
+    document.body.classList.add("dropping");
+});
+document.addEventListener("dragover", (event) => {
+    if (importer) event.preventDefault();
+});
+document.addEventListener("dragleave", () => {
+    if (dragDepth === 0) return;
+    if (--dragDepth === 0) document.body.classList.remove("dropping");
+});
+document.addEventListener("drop", (event) => {
+    if (!importer || !event.dataTransfer?.types?.includes("Files")) return;
+    event.preventDefault();
+    dragDepth = 0;
+    document.body.classList.remove("dropping");
+    // Read the entries now: a dropped item's data is only there during the event.
+    const entries = [...(event.dataTransfer?.items ?? [])].map((item) => item.webkitGetAsEntry?.()).filter(Boolean);
+    const files = [...(event.dataTransfer?.files ?? [])];
+    void runImport("Importing dropped files...", () => (entries.length ? importDropped(entries) : importFiles(files)));
+});
+
+// From the console, for a file that came from elsewhere: horizonImport.files().
+globalThis.horizonImport = {
+    files: importFiles,
+    folder: async (files) => [await importEntries(await folderEntries(files))],
+    entries: async (entries) => [await importEntries(entries)],
+};
 
 main().catch((e) => {
     console.error(e);

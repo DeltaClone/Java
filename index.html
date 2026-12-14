@@ -47,17 +47,17 @@
 </style>
 </head>
 <body>
-<div id="status">Starting Minecraft 26.3…</div>
+<div id="status">Starting Minecraft 26.3â€¦</div>
 <div id="imports" class="collapsed" hidden>
   <button id="import-toggle" type="button" aria-expanded="false"
-          title="Import a world, resource pack or shader pack">▸ Import</button>
-  <button id="import-files" type="button" title="A world, resource pack or shader pack (.zip, .mcworld, .hshader)">Files...</button>
-  <button id="import-folder" type="button" title="A world, resource pack or shader pack folder">Folder...</button>
-  <input id="import-picker" type="file" multiple accept=".zip,.mcworld,.hshader" hidden>
+          title="Import a world or resource pack">â–¸ Import</button>
+  <button id="import-files" type="button" title="A world or resource pack (.zip, .mcworld)">Files...</button>
+  <button id="import-folder" type="button" title="A world or resource pack folder">Folder...</button>
+  <input id="import-picker" type="file" multiple accept=".zip,.mcworld" hidden>
   <input id="import-folder-picker" type="file" webkitdirectory multiple hidden>
   <div id="import-note" role="status"></div>
 </div>
-<div id="drop-hint">Drop a world, resource pack or shader pack to import</div>
+<div id="drop-hint">Drop a world or resource pack to import</div>
 <!-- An Isolated Web App's CSP allows no inline script, and a signed bundle
      serves its own files: boot.js names main.js by its hash on the web. -->
 <script type="module" src="boot.js"></script>

@@ -306,10 +306,10 @@ async function main() {
     }
 }
 
-// Importing the player's own worlds, resource packs and shader packs. The
-// game reads them from the same virtual filesystem it saves to, so the page
-// writes them there (and to the browser's storage), and the game's own menus
-// list them: Single Player for a world, Options for the packs.
+// Importing the player's own worlds and resource packs. The game reads them
+// from the same virtual filesystem it saves to, so the page writes them there
+// (and to the browser's storage), and the game's own menus list them: Single
+// Player for a world, Options for the packs.
 let importer = null;
 let noteTimer = 0;
 let dragDepth = 0;
@@ -428,8 +428,7 @@ async function unzipEntry(entry) {
 }
 
 // Which kind of thing a set of files is, and the folder inside it that holds
-// the thing: a world (level.dat), a resource pack (pack.mcmeta), Horizon's own
-// shader pack (horizon-shaders.toml) or a classic one (a shaders/ folder).
+// the thing: a world (level.dat) or a resource pack (pack.mcmeta).
 function classify(names) {
     const dirs = new Set([""]);
     for (const name of names) {
@@ -441,12 +440,9 @@ function classify(names) {
     let best = null;
     for (const dir of dirs) {
         const inDir = (rel) => names.includes(dir ? `${dir}/${rel}` : rel);
-        const under = (rel) => names.some((name) => name.startsWith(dir ? `${dir}/${rel}/` : `${rel}/`));
         let kind = null;
         if (inDir("level.dat")) kind = "world";
         else if (inDir("pack.mcmeta")) kind = "pack";
-        else if (inDir("horizon-shaders.toml")) kind = "shader";
-        else if (under("shaders")) kind = "classic";
         if (!kind) continue;
         const depth = dir ? dir.split("/").length : 0;
         if (!best || depth < best.depth) best = { kind, prefix: dir, depth };
@@ -495,20 +491,15 @@ async function installTree(target, prefix, items, read) {
 async function importFile(file) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const lower = file.name.toLowerCase();
-    if (lower.endsWith(".hshader")) {
-        const name = await uniqueName("shaderpacks", packName(file.name), true);
-        await installFile(`/shaderpacks/${name}`, bytes);
-        return `shader pack ${name}`;
-    }
     let zip;
     try {
         zip = zipEntries(bytes);
     } catch (e) {
         if (lower.endsWith(".zip") || lower.endsWith(".mcworld")) throw e;
-        throw new Error("only .zip, .mcworld and .hshader files can be imported");
+        throw new Error("only .zip and .mcworld files can be imported");
     }
     const found = classify(zip.map((entry) => entry.name));
-    if (!found) throw new Error("no level.dat, pack.mcmeta, shaders/ or horizon-shaders.toml inside");
+    if (!found) throw new Error("no level.dat or pack.mcmeta inside");
     const stem = packName(file.name.replace(/\.(zip|mcworld)$/i, ""));
     if (found.kind === "world") {
         const name = await uniqueName("saves", packName(found.prefix ? found.prefix.split("/").at(-1) : stem), false);
@@ -522,17 +513,10 @@ async function importFile(file) {
         await installFile(`/resourcepacks/${name}`, bytes);
         return `resource pack ${name}`;
     }
-    if (found.kind === "classic" && !found.prefix && lower.endsWith(".zip")) {
-        const name = await uniqueName("shaderpacks", packName(file.name), true);
-        await installFile(`/shaderpacks/${name}`, bytes);
-        return `shader pack ${name}`;
-    }
-    const dir = found.kind === "pack" ? "resourcepacks" : "shaderpacks";
-    const kind = found.kind === "pack" ? "resource pack" : "shader pack";
-    const name = await uniqueName(dir, packName(found.prefix ? found.prefix.split("/").at(-1) : stem), false);
-    const count = await installTree(`/${dir}/${name}`, found.prefix, zip, unzipEntry);
+    const name = await uniqueName("resourcepacks", packName(found.prefix ? found.prefix.split("/").at(-1) : stem), false);
+    const count = await installTree(`/resourcepacks/${name}`, found.prefix, zip, unzipEntry);
     if (!count) throw new Error("the archive is empty");
-    return `${kind} ${name}`;
+    return `resource pack ${name}`;
 }
 
 async function importFiles(files) {
@@ -550,11 +534,11 @@ async function importFiles(files) {
 
 async function importEntries(entries) {
     const found = classify(entries.map((entry) => entry.name));
-    if (!found) throw new Error("no world, resource pack or shader pack found");
+    if (!found) throw new Error("no world or resource pack found");
     const fallback = packName(entries[0]?.name.split("/")[0] ?? "Imported");
     const name = packName(found.prefix ? found.prefix.split("/").at(-1) : fallback);
-    const dir = found.kind === "world" ? "saves" : found.kind === "pack" ? "resourcepacks" : "shaderpacks";
-    const kind = found.kind === "world" ? "world" : found.kind === "pack" ? "resource pack" : "shader pack";
+    const dir = found.kind === "world" ? "saves" : "resourcepacks";
+    const kind = found.kind === "world" ? "world" : "resource pack";
     const unique = await uniqueName(dir, name, false);
     const count = await installTree(`/${dir}/${unique}`, found.prefix, entries, (entry) => Promise.resolve(entry.bytes));
     if (!count) throw new Error(`the ${kind} folder is empty`);

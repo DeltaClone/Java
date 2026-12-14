@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphics report</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; padding: 24px 20px 48px;
+    background: #14161a; color: #e7ecf2;
+    font: 15px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; color: #8ee08e; }
+  p { margin: 0 0 16px; color: #9aa7b4; max-width: 70ch; }
+  #out {
+    margin: 0; padding: 14px 16px; border-radius: 10px;
+    background: #1c2027; border: 1px solid #2b323c;
+    white-space: pre-wrap; word-break: break-word;
+    font-size: 14px; user-select: all;
+  }
+  .note { margin-top: 14px; font-size: 13px; color: #7f8c99; }
+  b { color: #e7ecf2; }
+</style>
+</head>
+<body>
+<h1>Graphics report</h1>
+<p>Everything this page shows comes from the browser, not from the game. Copy it all
+(Ctrl+A, Ctrl+C on a Chromebook) and paste it in a message — it tells us which graphics
+chip the game is drawing with, and which limits it has to stay inside.</p>
+<pre id="out">Reading the graphics device…</pre>
+<p class="note">If it says <b>not available</b>, this browser has no WebGPU, and the game
+could not start here at all.</p>
+<script>
+(async () => {
+  const out = document.getElementById("out");
+  const lines = [];
+  const add = (key, value) => lines.push(key.padEnd(38) + String(value));
+
+  add("page", location.href);
+  add("browser", navigator.userAgent);
+  add("platform", (navigator.userAgentData && navigator.userAgentData.platform) || "-");
+  add("cores", navigator.hardwareConcurrency);
+  add("memory (GB, browser's guess)", navigator.deviceMemory || "?");
+  add("window", innerWidth + "x" + innerHeight + " @" + devicePixelRatio);
+  add("screen", screen.width + "x" + screen.height + " @" + devicePixelRatio);
+
+  if (!navigator.gpu) {
+    add("webgpu", "not available");
+  } else {
+    add("webgpu", "available");
+    let adapter = null;
+    let fallbackError = "";
+    try {
+      adapter = await navigator.gpu.requestAdapter();
+    } catch (e) {
+      fallbackError = String(e);
+    }
+    if (!adapter) {
+      add("adapter", "none" + (fallbackError ? " (" + fallbackError + ")" : ""));
+    } else {
+      const info = adapter.info || {};
+      add("gpu vendor", info.vendor || "?");
+      add("gpu architecture", info.architecture || "?");
+      add("gpu device", info.device || "?");
+      add("gpu description", info.description || "?");
+      add("software (fallback) adapter", adapter.isFallbackAdapter ? "YES" : "no");
+      add("subgroup size", adapter.info && "subgroupMinSize" in adapter.info
+        ? adapter.info.subgroupMinSize + ".." + adapter.info.subgroupMaxSize : "-");
+      add("", "");
+      // `limits` carries its fields on the prototype, so they are named here.
+      const limits = adapter.limits;
+      const wanted = [
+        "maxTextureDimension1D", "maxTextureDimension2D", "maxTextureDimension3D",
+        "maxTextureArrayLayers", "maxBindGroups", "maxBindGroupsPlusVertexBuffers",
+        "maxSampledTexturesPerShaderStage", "maxSamplersPerShaderStage",
+        "maxStorageBuffersPerShaderStage", "maxStorageTexturesPerShaderStage",
+        "maxUniformBuffersPerShaderStage", "maxUniformBufferBindingSize",
+        "maxStorageBufferBindingSize", "minUniformBufferOffsetAlignment",
+        "minStorageBufferOffsetAlignment", "maxVertexBuffers", "maxBufferSize",
+        "maxVertexAttributes", "maxVertexBufferArrayStride",
+        "maxInterStageShaderVariables", "maxColorAttachments",
+        "maxColorAttachmentBytesPerSample", "maxComputeWorkgroupStorageSize",
+        "maxComputeInvocationsPerWorkgroup", "maxComputeWorkgroupSizeX",
+        "maxComputeWorkgroupSizeY", "maxComputeWorkgroupSizeZ",
+        "maxComputeWorkgroupsPerDimension",
+      ];
+      for (const key of wanted) {
+        add("limit " + key, limits[key] === undefined ? "-" : limits[key]);
+      }
+      const features = Array.from(adapter.features || []).sort();
+      add("", "");
+      add("features (" + features.length + ")", features.join(" ") || "-");
+    }
+  }
+
+  // What the game's own loader checks, so a "the game won't start" report says why.
+  if (navigator.gpu && navigator.gpu.wgslLanguageFeatures) {
+    const lang = Array.from(navigator.gpu.wgslLanguageFeatures).sort();
+    add("", "");
+    add("wgsl language features", lang.join(" ") || "-");
+  }
+
+  out.textContent = lines.join("\n");
+})().catch((e) => {
+  document.getElementById("out").textContent =
+    "Could not read the graphics device:\n" + (e && e.stack ? e.stack : String(e));
+});
+</script>
+</body>
+</html>
